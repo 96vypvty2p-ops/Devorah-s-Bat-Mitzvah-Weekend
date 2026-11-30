@@ -145,6 +145,11 @@
           </div>
           <p class="lookup-status" id="lookup-status"></p>
         </div>
+        <div class="form-group" id="attendees-group" style="margin-top:1.25rem; margin-bottom:0;">
+          <label>Who's coming? *</label>
+          <textarea id="attendees" rows="2" placeholder="First and last names of everyone attending (including you)"></textarea>
+          <p style="font-size:15px; font-style:italic; color:var(--blue-soft); margin-top:0.4rem;">If someone is only coming to some of the events, just note it here.</p>
+        </div>
       </div>
     </div>
 
@@ -445,6 +450,8 @@ async function lookupGuest() {
 function applyClassmateMode(on) {
   // Class families are invited for the classmate only: no guest counts, wording is about their child
   window._classmate = !!on;
+  const attendeesGroup = document.getElementById('attendees-group');
+  if (attendeesGroup) attendeesGroup.style.display = on ? 'none' : '';
   ['kiddush-guests', 'party-guests'].forEach(id => {
     const group = document.getElementById(id).closest('.form-group');
     if (group) group.style.display = on ? 'none' : '';
@@ -517,6 +524,14 @@ async function submitRSVP() {
     return;
   }
 
+  // Households (not classmates) list who is coming, so Seren gets names and not just a number
+  const attendees = window._classmate ? '' : document.getElementById('attendees').value.trim();
+  const anyYes = [fridayAnswer, kiddushAnswer, partyAnswer, brunchAnswer].includes('Yes');
+  if (!window._classmate && anyYes && !attendees) {
+    showProblem('Please tell us who\'s coming — list the names of everyone attending.');
+    return;
+  }
+
   const fridayYes = fridayAnswer === 'Yes';
   const kiddushYes = kiddushAnswer === 'Yes';
   const partyYes = partyAnswer === 'Yes';
@@ -558,7 +573,7 @@ async function submitRSVP() {
     party_diet: (() => { const el = document.querySelector('#party-details .dietary-options'); return el ? Array.from(el.querySelectorAll('.diet-chip.selected')).map(c => c.textContent).join(', ') : ''; })(),
     party_allergies: (document.getElementById('party-allergies') || {}).value || '',
     song_request: (document.getElementById('song') || {}).value || '',
-    notes: (document.getElementById('notes') || {}).value || ''
+    notes: [attendees ? 'Coming: ' + attendees : '', (document.getElementById('notes') || {}).value || ''].filter(Boolean).join(' | ')
   };
 
   // Send to the backend and wait for its answer, so the thank-you screen only shows once the RSVP is saved
