@@ -437,7 +437,7 @@ async function lookupGuest() {
       document.getElementById('friday-section').classList.remove('visible');
       document.getElementById('sunday-section').classList.remove('visible');
     } else if (data.ambiguous) {
-      status.textContent = 'We found more than one match — please enter your first and last name.';
+      status.textContent = 'We found more than one match — please type your first and last name in the box above, then tap Look me up again.';
       status.className = 'lookup-status not-found';
     } else {
       status.textContent = 'We couldn\'t find that name. Try your last name only, or reach out to Seren for help.';
