@@ -56,6 +56,7 @@
   .attend-btn:hover { border-color: var(--blue); color: var(--blue); }
   .attend-btn.selected-yes { background: var(--blue); color: #fff; border-color: var(--blue); }
   .attend-btn.selected-no { background: #f0f0f0; color: #999; border-color: #ddd; }
+  .attend-btn.selected-maybe { background: #fff8e6; color: #8a6200; border-color: #e6c66a; }
   .dietary-options { display: flex; flex-wrap: wrap; gap: 8px; }
   .diet-chip { padding: 6px 14px; border: 1px solid var(--blue-border); border-radius: 20px; font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--blue-mid); background: #fff; cursor: pointer; transition: all 0.15s; }
   .diet-chip:hover { border-color: var(--blue); }
@@ -92,7 +93,7 @@
   .weekend-section { display: none; }
   .weekend-section.visible { display: block; }
 
-  @media (max-width: 480px) { nav a { padding: 0.75rem 1rem; font-size: 12px; } .details-grid { grid-template-columns: 1fr; } .lookup-row { flex-direction: column; } }
+  @media (max-width: 480px) { nav a { padding: 0.75rem 1rem; font-size: 12px; } .details-grid { grid-template-columns: 1fr; } .lookup-row { flex-direction: column; } .attend-toggle { gap: 6px; } .attend-btn { font-size: 14px; padding: 0.6rem 0.25rem; } }
 </style>
 </head>
 <body>
@@ -168,6 +169,7 @@
             <div class="attend-toggle">
               <button class="attend-btn" onclick="toggleAttend(this, 'friday-details', 'yes')">✓ Yes!</button>
               <button class="attend-btn" onclick="toggleAttend(this, 'friday-details', 'no')">✕ Can't make it</button>
+              <button class="attend-btn" onclick="toggleAttend(this, 'friday-details', 'maybe')">? Not sure yet</button>
             </div>
           </div>
           <div class="event-details" id="friday-details">
@@ -216,6 +218,7 @@
           <div class="attend-toggle">
             <button class="attend-btn" onclick="toggleAttend(this, 'kiddush-details', 'yes')">✓ Yes!</button>
             <button class="attend-btn" onclick="toggleAttend(this, 'kiddush-details', 'no')">✕ Can't make it</button>
+              <button class="attend-btn" onclick="toggleAttend(this, 'kiddush-details', 'maybe')">? Not sure yet</button>
           </div>
         </div>
         <div class="event-details" id="kiddush-details">
@@ -256,6 +259,7 @@
           <div class="attend-toggle">
             <button class="attend-btn" onclick="toggleAttend(this, 'party-details', 'yes'); venueEasterEgg();">✓ Yes!</button>
             <button class="attend-btn" onclick="toggleAttend(this, 'party-details', 'no')">✕ Can't make it</button>
+              <button class="attend-btn" onclick="toggleAttend(this, 'party-details', 'maybe')">? Not sure yet</button>
           </div>
         </div>
         <div class="event-details" id="party-details">
@@ -302,6 +306,7 @@
             <div class="attend-toggle">
               <button class="attend-btn" onclick="toggleAttend(this, 'brunch-details', 'yes')">✓ Yes!</button>
               <button class="attend-btn" onclick="toggleAttend(this, 'brunch-details', 'no')">✕ Can't make it</button>
+              <button class="attend-btn" onclick="toggleAttend(this, 'brunch-details', 'maybe')">? Not sure yet</button>
             </div>
           </div>
           <div class="event-details" id="brunch-details">
@@ -361,6 +366,7 @@
     </svg>
     <h2>Mazel Tov!</h2>
     <p>You're on the list.<br>Devora and her family can't wait to celebrate with you!</p>
+    <p id="maybe-note" style="display:none; margin-top:1rem; font-size:16px; font-style:italic; color:var(--blue-soft);">Once you know about the events you marked "Not sure yet," just fill out this form again — we'll go with your latest answer.</p>
     <p id="song-confirm" style="display:none; margin-top:1rem; font-size:15px; color:var(--blue-soft);">🎵 The DJ has your song request — no promises, but they'll try!</p>
     <div id="disco-cats-wrap" style="display:none; margin-top:1.25rem;">
       <button onclick="openDiscoCatsModal()" style="display:inline-flex; align-items:center; gap:10px; padding:12px 28px; background:var(--blue); color:#fff; border:none; border-radius:10px; font-family:'Playfair Display',serif; font-size:18px; font-weight:600; cursor:pointer;">
@@ -462,7 +468,7 @@ function applyClassmateMode(on) {
 function toggleAttend(btn, detailsId, val) {
   const parent = btn.parentElement;
   parent.querySelectorAll('.attend-btn').forEach(b => b.className = 'attend-btn');
-  btn.classList.add(val === 'yes' ? 'selected-yes' : 'selected-no');
+  btn.classList.add(val === 'yes' ? 'selected-yes' : (val === 'maybe' ? 'selected-maybe' : 'selected-no'));
   const details = document.getElementById(detailsId);
   if (details) details.classList.toggle('show', val === 'yes');
 }
@@ -498,6 +504,7 @@ async function submitRSVP() {
     const body = document.getElementById(detailsId).closest('.event-section-body');
     if (body.querySelector('.attend-btn.selected-yes')) return 'Yes';
     if (body.querySelector('.attend-btn.selected-no')) return 'No';
+    if (body.querySelector('.attend-btn.selected-maybe')) return 'Maybe';
     return '';
   };
   const dietFor = (detailsId) => Array.from(document.querySelectorAll('#' + detailsId + ' .diet-chip.selected')).map(c => c.textContent).join(', ');
@@ -513,7 +520,7 @@ async function submitRSVP() {
   if (!partyAnswer) missing.push('Celebration Party');
   if (brunchInvited && !brunchAnswer) missing.push('Farewell Brunch');
   if (missing.length) {
-    showProblem('Please tap Yes or Can\'t make it for: ' + missing.join(', ') + '.');
+    showProblem('Please tap Yes, Can\'t make it or Not sure yet for: ' + missing.join(', ') + '.');
     return;
   }
 
@@ -589,6 +596,7 @@ async function submitRSVP() {
   // Show success screen
   document.getElementById('rsvp-form').style.display = 'none';
   document.getElementById('success-message').style.display = 'block';
+  document.getElementById('maybe-note').style.display = [fridayAnswer, kiddushAnswer, partyAnswer, brunchAnswer].includes('Maybe') ? 'block' : 'none';
   const song = document.getElementById('song').value.trim();
   if (song) {
     document.getElementById('song-confirm').style.display = 'block';
