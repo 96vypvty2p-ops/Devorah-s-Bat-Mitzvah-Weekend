@@ -387,6 +387,8 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
         Add my events to calendar
       </button>
+      <p style="margin-top:0.5rem; font-size:14px; font-style:italic; color:var(--blue-soft);">Works with Apple Calendar &amp; Outlook</p>
+      <div id="gcal-links" style="margin-top:1rem;"></div>
     </div>
   </div>
 </main>
@@ -602,7 +604,10 @@ async function submitRSVP() {
     document.getElementById('song-confirm').style.display = 'block';
     document.getElementById('disco-cats-wrap').style.display = 'block';
   }
-  if (window._rsvpEvents.length > 0) document.getElementById('cal-btn-wrap').style.display = 'block';
+  if (window._rsvpEvents.length > 0) {
+    document.getElementById('cal-btn-wrap').style.display = 'block';
+    renderGoogleCalendarLinks();
+  }
 }
 
 function openDiscoCatsModal() {
@@ -630,6 +635,52 @@ function toggleMute(e) {
   const btn = document.getElementById('unmute-btn');
   video.muted = !video.muted;
   btn.textContent = video.muted ? '🔇 unmute' : '🔊 mute';
+}
+
+// Google Calendar only takes one event per link, so each "Yes" event gets its own link
+const GCAL_EVENTS = {
+  friday:  { label: 'Shabbat Dinner', title: "Devora's Bat Mitzvah - Shabbat Dinner", dates: '20270129T180000/20270129T203000',
+             location: 'Chez Zee Restaurant, 5406 Balcones Drive, Austin, TX 78731', details: 'Shabbat Dinner for Devora Laibo Bat Mitzvah (approx. 6:00 PM)' },
+  kiddush: { label: 'Service & Kiddush Luncheon', title: "Devora's Bat Mitzvah - Service & Kiddush Luncheon", dates: '20270130T094500/20270130T133000',
+             location: 'Agudas Achim Synagogue, 7300 Hart Lane, Austin, TX 78731', details: 'Bat Mitzvah Service at 9:45 AM, followed by the Kiddush Luncheon' },
+  party:   { label: 'Celebration Party', title: "Devora's Bat Mitzvah - Celebration Party", dates: '20270130T183000/20270130T223000',
+             location: 'Shalom Austin Dell JCC, 7300 Hart Lane, Austin, TX 78731', details: 'Celebration Party for Devora Laibo Bat Mitzvah' },
+  brunch:  { label: 'Farewell Brunch', title: "Devora's Bat Mitzvah - Farewell Brunch", dates: '20270131T090000/20270131T120000',
+             location: 'Archer Hotel Austin, 3121 Palm Way, Austin, TX 78758', details: 'Farewell Brunch for Devora Laibo Bat Mitzvah' }
+};
+
+function googleCalendarUrl(ev) {
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(ev.title)
+    + '&dates=' + ev.dates
+    + '&ctz=America/Chicago'
+    + '&location=' + encodeURIComponent(ev.location)
+    + '&details=' + encodeURIComponent(ev.details);
+}
+
+function renderGoogleCalendarLinks() {
+  const wrap = document.getElementById('gcal-links');
+  if (!wrap) return;
+  const order = ['friday', 'kiddush', 'party', 'brunch'];
+  const picked = order.filter(k => (window._rsvpEvents || []).includes(k));
+  wrap.innerHTML = '';
+  if (!picked.length) return;
+  const intro = document.createElement('p');
+  intro.style.cssText = 'font-size:15px; color:var(--blue-mid); margin-bottom:0.5rem;';
+  intro.textContent = 'Use Google Calendar? Add each event:';
+  wrap.appendChild(intro);
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; justify-content:center;';
+  picked.forEach(k => {
+    const a = document.createElement('a');
+    a.href = googleCalendarUrl(GCAL_EVENTS[k]);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = '+ ' + GCAL_EVENTS[k].label;
+    a.style.cssText = 'display:inline-block; padding:6px 14px; border:1px solid var(--blue-border); border-radius:20px; font-family:\'Cormorant Garamond\',serif; font-size:16px; font-weight:600; color:var(--blue); background:#fff; text-decoration:none;';
+    row.appendChild(a);
+  });
+  wrap.appendChild(row);
 }
 
 function downloadPersonalizedICS() {
