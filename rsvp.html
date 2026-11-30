@@ -135,15 +135,9 @@
           <label>Full Name *</label>
           <input type="text" id="name" placeholder="Your name" required oninput="resetLookup()">
         </div>
-        <div class="details-grid">
-          <div class="form-group">
-            <label>Email *</label>
-            <input type="email" id="email" placeholder="your@email.com" required>
-          </div>
-          <div class="form-group">
-            <label>Cell Phone</label>
-            <input type="tel" id="phone" placeholder="1-800-HOT-KUGEL">
-          </div>
+        <div class="form-group">
+          <label>Cell Phone</label>
+          <input type="tel" id="phone" placeholder="1-800-HOT-KUGEL">
         </div>
         <div class="form-group" id="attendees-group" style="margin-bottom:0;">
           <label>Who's coming? *</label>
@@ -479,7 +473,6 @@ function toggleChip(chip) {
 
 async function submitRSVP() {
   const name = document.getElementById('name').value.trim();
-  const email = document.getElementById('email').value.trim();
   const submitBtn = document.querySelector('.submit-btn');
   const submitStatus = document.getElementById('submit-status');
   const showProblem = (msg) => {
@@ -490,8 +483,8 @@ async function submitRSVP() {
     submitStatus.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   submitStatus.style.display = 'none';
-  if (!name || !email) {
-    showProblem('Please enter your name and email before sending.');
+  if (!name) {
+    showProblem('Please enter your name before sending.');
     return;
   }
 
@@ -552,7 +545,7 @@ async function submitRSVP() {
     const payload = {
     form_type: 'rsvp',
     name: name,
-    email: email,
+    email: '', // email field removed from the form 11/30; column kept so the sheet layout stays put
     phone: (document.getElementById('phone') || {}).value || '',
     hotel_needed: '', // hotel question lives on the Out of Town page now; column kept so the sheet layout stays put
     weekend_invited: (fridayInvited || brunchInvited) ? 'Yes' : 'No',
