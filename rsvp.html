@@ -124,6 +124,14 @@
       </div>
       <div class="event-section-body">
         <div class="form-group">
+          <label>Find your invitation</label>
+          <div class="lookup-row">
+            <input type="text" id="lookup-name" placeholder="Enter your last name">
+            <button class="lookup-btn" onclick="lookupGuest()">Look me up</button>
+          </div>
+          <p class="lookup-status" id="lookup-status"></p>
+        </div>
+        <div class="form-group">
           <label>Full Name *</label>
           <input type="text" id="name" placeholder="Your name" required oninput="resetLookup()">
         </div>
@@ -137,15 +145,7 @@
             <input type="tel" id="phone" placeholder="1-800-HOT-KUGEL">
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Find your invitation</label>
-          <div class="lookup-row">
-            <input type="text" id="lookup-name" placeholder="Enter your last name">
-            <button class="lookup-btn" onclick="lookupGuest()">Look me up</button>
-          </div>
-          <p class="lookup-status" id="lookup-status"></p>
-        </div>
-        <div class="form-group" id="attendees-group" style="margin-top:1.25rem; margin-bottom:0;">
+        <div class="form-group" id="attendees-group" style="margin-bottom:0;">
           <label>Who's coming? *</label>
           <textarea id="attendees" rows="2" placeholder="First and last names of everyone attending (including you)"></textarea>
           <p style="font-size:15px; font-style:italic; color:var(--blue-soft); margin-top:0.4rem;">If someone is only coming to some of the events, just note it here.</p>
