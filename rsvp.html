@@ -567,7 +567,7 @@ async function submitRSVP() {
     name: name,
     email: '', // email field removed from the form 11/30; column kept so the sheet layout stays put
     phone: (document.getElementById('phone') || {}).value || '',
-    hotel_needed: '', // hotel question lives on the Out of Town page now; column kept so the sheet layout stays put
+    hotel_needed: (document.getElementById('lookup-name').value || '').trim(), // column E now records what they typed in "Find your invitation" (for the RSVP dashboard)
     weekend_invited: (fridayInvited || brunchInvited) ? 'Yes' : 'No',
     friday_attending: fridayAnswer,
     friday_guests: fridayYes ? (document.getElementById('friday-guests').value || '') : '',
