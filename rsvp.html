@@ -136,7 +136,7 @@
       </div>
       <div class="event-section-body">
         <div class="form-group">
-          <label>Find your invitation</label>
+          <label>Find your invitation *</label>
           <div class="lookup-row">
             <input type="text" id="lookup-name" placeholder="Enter your last name">
             <button class="lookup-btn" onclick="lookupGuest()">Look me up</button>
@@ -421,6 +421,7 @@ function resetLookup() {
 async function lookupGuest() {
   const input = document.getElementById('lookup-name').value.trim();
   const status = document.getElementById('lookup-status');
+  window._lookedUp = ''; // the name that was last matched to an invitation; submitRSVP checks it
 
   if (!input) {
     status.textContent = 'Please enter your last name.';
@@ -436,6 +437,7 @@ async function lookupGuest() {
     const data = await res.json();
 
     applyClassmateMode(!!data.classmate);
+    if (data.found) window._lookedUp = input;
 
     if (data.found && data.weekend) {
       status.textContent = '✓ Found! Your invitation includes the full weekend — Friday dinner and Sunday brunch have been added below.';
@@ -507,6 +509,24 @@ async function submitRSVP() {
     return;
   }
 
+  // The invitation must be found first, so everyone is asked about every event they're invited to
+  const lookupText = document.getElementById('lookup-name').value.trim();
+  if (!lookupText) {
+    showProblem('Please find your invitation first: type your last name in the "Find your invitation" box near the top and tap Look me up.');
+    return;
+  }
+  if (window._lookedUp !== lookupText) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Finding your invitation…';
+    await lookupGuest();
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send my RSVP ✦';
+    if (window._lookedUp !== lookupText) {
+      showProblem('We couldn\'t match your invitation yet, so your RSVP was not sent. Try your first and last name in the "Find your invitation" box near the top, or text Seren and she will add you by hand.');
+      return;
+    }
+  }
+
   // Build personalized ICS based on RSVP responses
   window._rsvpEvents = [];
 
@@ -549,6 +569,17 @@ async function submitRSVP() {
   const kiddushYes = kiddushAnswer === 'Yes';
   const partyYes = partyAnswer === 'Yes';
   const brunchYes = brunchAnswer === 'Yes';
+
+  // Households give a number for every Yes (classmates are always counted as 1)
+  if (!window._classmate) {
+    const noCount = [[fridayYes, 'friday-guests', 'Shabbat Dinner'], [kiddushYes, 'kiddush-guests', 'Kiddush Luncheon'], [partyYes, 'party-guests', 'Celebration Party'], [brunchYes, 'brunch-guests', 'Farewell Brunch']]
+      .filter(([yes, id]) => yes && !(parseInt(document.getElementById(id).value, 10) >= 1))
+      .map(([, , label]) => label);
+    if (noCount.length) {
+      showProblem('Please add the number of guests for: ' + noCount.join(', ') + '.');
+      return;
+    }
+  }
 
   if (fridayYes) window._rsvpEvents.push('friday');
   if (kiddushYes) window._rsvpEvents.push('kiddush');
